@@ -1,0 +1,1100 @@
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"main.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/main.c"
+  18              		.section	.rodata.print_axis.str1.4,"aMS",%progbits,1
+  19              		.align	2
+  20              	.LC0:
+  21 0000 2D00     		.ascii	"-\000"
+  22 0002 0000     		.align	2
+  23              	.LC1:
+  24 0004 00       		.ascii	"\000"
+  25 0005 000000   		.align	2
+  26              	.LC2:
+  27 0008 2573256C 		.ascii	"%s%lu.%02lu\000"
+  27      752E2530 
+  27      326C7500 
+  28              		.align	2
+  29              	.LC3:
+  30 0014 25733A20 		.ascii	"%s: %7s  \000"
+  30      25377320 
+  30      2000
+  31              		.section	.text.print_axis,"ax",%progbits
+  32              		.align	1
+  33              		.syntax unified
+  34              		.thumb
+  35              		.thumb_func
+  37              	print_axis:
+  38              	.LVL0:
+  39              	.LFB69:
+   1:Core/Src/main.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/main.c **** /**
+   3:Core/Src/main.c ****   ******************************************************************************
+   4:Core/Src/main.c ****   * @file           : main.c
+   5:Core/Src/main.c ****   * @brief          : Main program body
+   6:Core/Src/main.c ****   ******************************************************************************
+   7:Core/Src/main.c ****   * @attention
+   8:Core/Src/main.c ****   *
+   9:Core/Src/main.c ****   * Copyright (c) 2026 STMicroelectronics.
+  10:Core/Src/main.c ****   * All rights reserved.
+  11:Core/Src/main.c ****   *
+  12:Core/Src/main.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  13:Core/Src/main.c ****   * in the root directory of this software component.
+  14:Core/Src/main.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  15:Core/Src/main.c ****   *
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 2
+
+
+  16:Core/Src/main.c ****   ******************************************************************************
+  17:Core/Src/main.c ****   */
+  18:Core/Src/main.c **** /* USER CODE END Header */
+  19:Core/Src/main.c **** /* Includes ------------------------------------------------------------------*/
+  20:Core/Src/main.c **** #include "main.h"
+  21:Core/Src/main.c **** #include "i2c.h"
+  22:Core/Src/main.c **** #include "usart.h"
+  23:Core/Src/main.c **** #include "gpio.h"
+  24:Core/Src/main.c **** 
+  25:Core/Src/main.c **** /* Private includes ----------------------------------------------------------*/
+  26:Core/Src/main.c **** /* USER CODE BEGIN Includes */
+  27:Core/Src/main.c **** #include <stdio.h>
+  28:Core/Src/main.c **** #include "lsm6ds0.h"
+  29:Core/Src/main.c **** /* USER CODE END Includes */
+  30:Core/Src/main.c **** 
+  31:Core/Src/main.c **** /* Private typedef -----------------------------------------------------------*/
+  32:Core/Src/main.c **** /* USER CODE BEGIN PTD */
+  33:Core/Src/main.c **** 
+  34:Core/Src/main.c **** /* USER CODE END PTD */
+  35:Core/Src/main.c **** #define PRINT_PERIOD_MS  100U
+  36:Core/Src/main.c **** /* Private define ------------------------------------------------------------*/
+  37:Core/Src/main.c **** /* USER CODE BEGIN PD */
+  38:Core/Src/main.c **** 
+  39:Core/Src/main.c **** /* USER CODE END PD */
+  40:Core/Src/main.c **** 
+  41:Core/Src/main.c **** /* Private macro -------------------------------------------------------------*/
+  42:Core/Src/main.c **** /* USER CODE BEGIN PM */
+  43:Core/Src/main.c **** 
+  44:Core/Src/main.c **** /* USER CODE END PM */
+  45:Core/Src/main.c **** 
+  46:Core/Src/main.c **** /* Private variables ---------------------------------------------------------*/
+  47:Core/Src/main.c **** 
+  48:Core/Src/main.c **** /* USER CODE BEGIN PV */
+  49:Core/Src/main.c **** static int      imu_ready;    /* 1 = sensor found and configured */
+  50:Core/Src/main.c **** static uint32_t last_print;   /* time of the last print, in ms */
+  51:Core/Src/main.c **** /* USER CODE END PV */
+  52:Core/Src/main.c **** 
+  53:Core/Src/main.c **** /* Private function prototypes -----------------------------------------------*/
+  54:Core/Src/main.c **** void SystemClock_Config(void);
+  55:Core/Src/main.c **** /* USER CODE BEGIN PFP */
+  56:Core/Src/main.c **** 
+  57:Core/Src/main.c **** /* USER CODE END PFP */
+  58:Core/Src/main.c **** 
+  59:Core/Src/main.c **** /* Private user code ---------------------------------------------------------*/
+  60:Core/Src/main.c **** /* USER CODE BEGIN 0 */
+  61:Core/Src/main.c **** /* Sends printf() output to USART1 */
+  62:Core/Src/main.c **** int _write(int file, char *data, int len)
+  63:Core/Src/main.c **** {
+  64:Core/Src/main.c ****   HAL_UART_Transmit(&huart1, (uint8_t *)data, len, HAL_MAX_DELAY);
+  65:Core/Src/main.c ****   return len;
+  66:Core/Src/main.c **** }
+  67:Core/Src/main.c **** 
+  68:Core/Src/main.c **** static void print_axis(const char *name, int32_t milli)
+  69:Core/Src/main.c **** {
+  40              		.loc 1 69 1 view -0
+  41              		.cfi_startproc
+  42              		@ args = 0, pretend = 0, frame = 16
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 3
+
+
+  43              		@ frame_needed = 0, uses_anonymous_args = 0
+  44              		.loc 1 69 1 is_stmt 0 view .LVU1
+  45 0000 70B5     		push	{r4, r5, r6, lr}
+  46              	.LCFI0:
+  47              		.cfi_def_cfa_offset 16
+  48              		.cfi_offset 4, -16
+  49              		.cfi_offset 5, -12
+  50              		.cfi_offset 6, -8
+  51              		.cfi_offset 14, -4
+  52 0002 86B0     		sub	sp, sp, #24
+  53              	.LCFI1:
+  54              		.cfi_def_cfa_offset 40
+  55 0004 0546     		mov	r5, r0
+  70:Core/Src/main.c ****   char num[16];
+  56              		.loc 1 70 3 is_stmt 1 view .LVU2
+  71:Core/Src/main.c ****   uint32_t hundredths = ((uint32_t)(milli < 0 ? -milli : milli) + 5U) / 10U;
+  57              		.loc 1 71 3 view .LVU3
+  58              		.loc 1 71 26 is_stmt 0 view .LVU4
+  59 0006 81EAE172 		eor	r2, r1, r1, asr #31
+  60 000a A2EBE172 		sub	r2, r2, r1, asr #31
+  61              		.loc 1 71 65 view .LVU5
+  62 000e 0532     		adds	r2, r2, #5
+  63              		.loc 1 71 12 view .LVU6
+  64 0010 0F4B     		ldr	r3, .L6
+  65 0012 A3FB0232 		umull	r3, r2, r3, r2
+  66 0016 D208     		lsrs	r2, r2, #3
+  67              	.LVL1:
+  72:Core/Src/main.c **** 
+  73:Core/Src/main.c ****   snprintf(num, sizeof num, "%s%lu.%02lu", (milli < 0) ? "-" : "",
+  68              		.loc 1 73 3 is_stmt 1 view .LVU7
+  69 0018 0029     		cmp	r1, #0
+  70 001a 16DB     		blt	.L5
+  71              		.loc 1 73 3 is_stmt 0 discriminator 2 view .LVU8
+  72 001c 0D4B     		ldr	r3, .L6+4
+  73              	.L2:
+  74              		.loc 1 73 3 discriminator 4 view .LVU9
+  75 001e 02AE     		add	r6, sp, #8
+  76 0020 0D4C     		ldr	r4, .L6+8
+  77 0022 A4FB0214 		umull	r1, r4, r4, r2
+  78              	.LVL2:
+  79              		.loc 1 73 3 discriminator 4 view .LVU10
+  80 0026 6409     		lsrs	r4, r4, #5
+  81 0028 6421     		movs	r1, #100
+  82 002a 01FB1422 		mls	r2, r1, r4, r2
+  83              	.LVL3:
+  84              		.loc 1 73 3 discriminator 4 view .LVU11
+  85 002e 0192     		str	r2, [sp, #4]
+  86 0030 0094     		str	r4, [sp]
+  87 0032 0A4A     		ldr	r2, .L6+12
+  88 0034 1021     		movs	r1, #16
+  89 0036 3046     		mov	r0, r6
+  90              	.LVL4:
+  91              		.loc 1 73 3 discriminator 4 view .LVU12
+  92 0038 FFF7FEFF 		bl	snprintf
+  93              	.LVL5:
+  74:Core/Src/main.c ****            (unsigned long)(hundredths / 100U), (unsigned long)(hundredths % 100U));
+  75:Core/Src/main.c ****   printf("%s: %7s  ", name, num);
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 4
+
+
+  94              		.loc 1 75 3 is_stmt 1 view .LVU13
+  95 003c 3246     		mov	r2, r6
+  96 003e 2946     		mov	r1, r5
+  97 0040 0748     		ldr	r0, .L6+16
+  98 0042 FFF7FEFF 		bl	printf
+  99              	.LVL6:
+  76:Core/Src/main.c **** }
+ 100              		.loc 1 76 1 is_stmt 0 view .LVU14
+ 101 0046 06B0     		add	sp, sp, #24
+ 102              	.LCFI2:
+ 103              		.cfi_remember_state
+ 104              		.cfi_def_cfa_offset 16
+ 105              		@ sp needed
+ 106 0048 70BD     		pop	{r4, r5, r6, pc}
+ 107              	.LVL7:
+ 108              	.L5:
+ 109              	.LCFI3:
+ 110              		.cfi_restore_state
+  73:Core/Src/main.c ****            (unsigned long)(hundredths / 100U), (unsigned long)(hundredths % 100U));
+ 111              		.loc 1 73 3 discriminator 1 view .LVU15
+ 112 004a 064B     		ldr	r3, .L6+20
+ 113 004c E7E7     		b	.L2
+ 114              	.L7:
+ 115 004e 00BF     		.align	2
+ 116              	.L6:
+ 117 0050 CDCCCCCC 		.word	-858993459
+ 118 0054 04000000 		.word	.LC1
+ 119 0058 1F85EB51 		.word	1374389535
+ 120 005c 08000000 		.word	.LC2
+ 121 0060 14000000 		.word	.LC3
+ 122 0064 00000000 		.word	.LC0
+ 123              		.cfi_endproc
+ 124              	.LFE69:
+ 126              		.section	.text._write,"ax",%progbits
+ 127              		.align	1
+ 128              		.global	_write
+ 129              		.syntax unified
+ 130              		.thumb
+ 131              		.thumb_func
+ 133              	_write:
+ 134              	.LVL8:
+ 135              	.LFB68:
+  63:Core/Src/main.c ****   HAL_UART_Transmit(&huart1, (uint8_t *)data, len, HAL_MAX_DELAY);
+ 136              		.loc 1 63 1 is_stmt 1 view -0
+ 137              		.cfi_startproc
+ 138              		@ args = 0, pretend = 0, frame = 0
+ 139              		@ frame_needed = 0, uses_anonymous_args = 0
+  63:Core/Src/main.c ****   HAL_UART_Transmit(&huart1, (uint8_t *)data, len, HAL_MAX_DELAY);
+ 140              		.loc 1 63 1 is_stmt 0 view .LVU17
+ 141 0000 10B5     		push	{r4, lr}
+ 142              	.LCFI4:
+ 143              		.cfi_def_cfa_offset 8
+ 144              		.cfi_offset 4, -8
+ 145              		.cfi_offset 14, -4
+ 146 0002 1446     		mov	r4, r2
+  64:Core/Src/main.c ****   return len;
+ 147              		.loc 1 64 3 is_stmt 1 view .LVU18
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 5
+
+
+ 148 0004 4FF0FF33 		mov	r3, #-1
+ 149 0008 92B2     		uxth	r2, r2
+ 150              	.LVL9:
+  64:Core/Src/main.c ****   return len;
+ 151              		.loc 1 64 3 is_stmt 0 view .LVU19
+ 152 000a 0248     		ldr	r0, .L10
+ 153              	.LVL10:
+  64:Core/Src/main.c ****   return len;
+ 154              		.loc 1 64 3 view .LVU20
+ 155 000c FFF7FEFF 		bl	HAL_UART_Transmit
+ 156              	.LVL11:
+  65:Core/Src/main.c **** }
+ 157              		.loc 1 65 3 is_stmt 1 view .LVU21
+  66:Core/Src/main.c **** 
+ 158              		.loc 1 66 1 is_stmt 0 view .LVU22
+ 159 0010 2046     		mov	r0, r4
+ 160 0012 10BD     		pop	{r4, pc}
+ 161              	.LVL12:
+ 162              	.L11:
+  66:Core/Src/main.c **** 
+ 163              		.loc 1 66 1 view .LVU23
+ 164              		.align	2
+ 165              	.L10:
+ 166 0014 00000000 		.word	huart1
+ 167              		.cfi_endproc
+ 168              	.LFE68:
+ 170              		.section	.text.Error_Handler,"ax",%progbits
+ 171              		.align	1
+ 172              		.global	Error_Handler
+ 173              		.syntax unified
+ 174              		.thumb
+ 175              		.thumb_func
+ 177              	Error_Handler:
+ 178              	.LFB72:
+  77:Core/Src/main.c **** 
+  78:Core/Src/main.c **** /* USER CODE END 0 */
+  79:Core/Src/main.c **** 
+  80:Core/Src/main.c **** /**
+  81:Core/Src/main.c ****   * @brief  The application entry point.
+  82:Core/Src/main.c ****   * @retval int
+  83:Core/Src/main.c ****   */
+  84:Core/Src/main.c **** int main(void)
+  85:Core/Src/main.c **** {
+  86:Core/Src/main.c **** 
+  87:Core/Src/main.c ****   /* USER CODE BEGIN 1 */
+  88:Core/Src/main.c **** 
+  89:Core/Src/main.c ****   /* USER CODE END 1 */
+  90:Core/Src/main.c **** 
+  91:Core/Src/main.c ****   /* MCU Configuration--------------------------------------------------------*/
+  92:Core/Src/main.c **** 
+  93:Core/Src/main.c ****   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  94:Core/Src/main.c ****   HAL_Init();
+  95:Core/Src/main.c **** 
+  96:Core/Src/main.c ****   /* USER CODE BEGIN Init */
+  97:Core/Src/main.c **** 
+  98:Core/Src/main.c ****   /* USER CODE END Init */
+  99:Core/Src/main.c **** 
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 6
+
+
+ 100:Core/Src/main.c ****   /* Configure the system clock */
+ 101:Core/Src/main.c ****   SystemClock_Config();
+ 102:Core/Src/main.c **** 
+ 103:Core/Src/main.c ****   /* USER CODE BEGIN SysInit */
+ 104:Core/Src/main.c **** 
+ 105:Core/Src/main.c ****   /* USER CODE END SysInit */
+ 106:Core/Src/main.c **** 
+ 107:Core/Src/main.c ****   /* Initialize all configured peripherals */
+ 108:Core/Src/main.c ****   MX_GPIO_Init();
+ 109:Core/Src/main.c ****   MX_I2C1_Init();
+ 110:Core/Src/main.c ****   MX_USART1_UART_Init();
+ 111:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+ 112:Core/Src/main.c **** 
+ 113:Core/Src/main.c ****     printf("Hello! LSM6DS0 driver test\r\n");
+ 114:Core/Src/main.c ****     
+ 115:Core/Src/main.c ****     HAL_Delay(50);                /* sensor boot time */
+ 116:Core/Src/main.c ****     imu_ready = lsm6ds0_init();
+ 117:Core/Src/main.c ****     last_print = HAL_GetTick();
+ 118:Core/Src/main.c **** 
+ 119:Core/Src/main.c ****   /* USER CODE END 2 */
+ 120:Core/Src/main.c **** 
+ 121:Core/Src/main.c ****   /* Infinite loop */
+ 122:Core/Src/main.c ****   /* USER CODE BEGIN WHILE */
+ 123:Core/Src/main.c ****   while (1)
+ 124:Core/Src/main.c ****   {  
+ 125:Core/Src/main.c ****     if (HAL_GetTick() - last_print >= PRINT_PERIOD_MS)
+ 126:Core/Src/main.c ****     {
+ 127:Core/Src/main.c ****       lsm6ds0_data_t d;
+ 128:Core/Src/main.c ****       last_print = HAL_GetTick();
+ 129:Core/Src/main.c **** 
+ 130:Core/Src/main.c ****       if (!imu_ready)
+ 131:Core/Src/main.c ****         imu_ready = lsm6ds0_init();   /* keep retrying until the chip answers */
+ 132:Core/Src/main.c **** 
+ 133:Core/Src/main.c ****       if (imu_ready && lsm6ds0_read(&d))
+ 134:Core/Src/main.c ****       {
+ 135:Core/Src/main.c ****          printf("ACCEL (mg)  ");
+ 136:Core/Src/main.c ****         print_axis("X", d.acc_mg[0]);
+ 137:Core/Src/main.c ****         print_axis("Y", d.acc_mg[1]);
+ 138:Core/Src/main.c ****         print_axis("Z", d.acc_mg[2]);
+ 139:Core/Src/main.c **** 
+ 140:Core/Src/main.c ****         printf("|  GYRO (mdps)  ");
+ 141:Core/Src/main.c ****         print_axis("X", d.gyro_mdps[0]);
+ 142:Core/Src/main.c ****         print_axis("Y", d.gyro_mdps[1]);
+ 143:Core/Src/main.c ****         print_axis("Z", d.gyro_mdps[2]);
+ 144:Core/Src/main.c ****         printf("\r\n");
+ 145:Core/Src/main.c ****       }
+ 146:Core/Src/main.c ****       else
+ 147:Core/Src/main.c ****       {
+ 148:Core/Src/main.c ****         imu_ready = 0;
+ 149:Core/Src/main.c ****         printf("IMU not ready, last id=0x%02X\r\n", (unsigned)lsm6ds0_id());
+ 150:Core/Src/main.c ****       }
+ 151:Core/Src/main.c ****     }
+ 152:Core/Src/main.c ****     /* USER CODE END WHILE */
+ 153:Core/Src/main.c ****   
+ 154:Core/Src/main.c ****     /* USER CODE BEGIN 3 */
+ 155:Core/Src/main.c ****   }
+ 156:Core/Src/main.c ****   /* USER CODE END 3 */
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 7
+
+
+ 157:Core/Src/main.c **** }
+ 158:Core/Src/main.c **** 
+ 159:Core/Src/main.c **** /**
+ 160:Core/Src/main.c ****   * @brief System Clock Configuration
+ 161:Core/Src/main.c ****   * @retval None
+ 162:Core/Src/main.c ****   */
+ 163:Core/Src/main.c **** void SystemClock_Config(void)
+ 164:Core/Src/main.c **** {
+ 165:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 166:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 167:Core/Src/main.c **** 
+ 168:Core/Src/main.c ****   /** Initializes the RCC Oscillators according to the specified parameters
+ 169:Core/Src/main.c ****   * in the RCC_OscInitTypeDef structure.
+ 170:Core/Src/main.c ****   */
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 173:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
+ 174:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 175:Core/Src/main.c ****   {
+ 176:Core/Src/main.c ****     Error_Handler();
+ 177:Core/Src/main.c ****   }
+ 178:Core/Src/main.c **** 
+ 179:Core/Src/main.c ****   /** Initializes the CPU, AHB and APB buses clocks
+ 180:Core/Src/main.c ****   */
+ 181:Core/Src/main.c ****   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+ 182:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 183:Core/Src/main.c ****   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSE;
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 186:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 187:Core/Src/main.c **** 
+ 188:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
+ 189:Core/Src/main.c ****   {
+ 190:Core/Src/main.c ****     Error_Handler();
+ 191:Core/Src/main.c ****   }
+ 192:Core/Src/main.c **** 
+ 193:Core/Src/main.c ****   /** Enables the Clock Security System
+ 194:Core/Src/main.c ****   */
+ 195:Core/Src/main.c ****   HAL_RCC_EnableCSS();
+ 196:Core/Src/main.c **** }
+ 197:Core/Src/main.c **** 
+ 198:Core/Src/main.c **** /* USER CODE BEGIN 4 */
+ 199:Core/Src/main.c **** 
+ 200:Core/Src/main.c **** /* USER CODE END 4 */
+ 201:Core/Src/main.c **** 
+ 202:Core/Src/main.c **** /**
+ 203:Core/Src/main.c ****   * @brief  This function is executed in case of error occurrence.
+ 204:Core/Src/main.c ****   * @retval None
+ 205:Core/Src/main.c ****   */
+ 206:Core/Src/main.c **** void Error_Handler(void)
+ 207:Core/Src/main.c **** {
+ 179              		.loc 1 207 1 is_stmt 1 view -0
+ 180              		.cfi_startproc
+ 181              		@ Volatile: function does not return.
+ 182              		@ args = 0, pretend = 0, frame = 0
+ 183              		@ frame_needed = 0, uses_anonymous_args = 0
+ 184              		@ link register save eliminated.
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 8
+
+
+ 208:Core/Src/main.c ****   /* USER CODE BEGIN Error_Handler_Debug */
+ 209:Core/Src/main.c ****   /* User can add his own implementation to report the HAL error return state */
+ 210:Core/Src/main.c ****   __disable_irq();
+ 185              		.loc 1 210 3 view .LVU25
+ 186              	.LBB4:
+ 187              	.LBI4:
+ 188              		.file 2 "Drivers/CMSIS/Include/cmsis_gcc.h"
+   1:Drivers/CMSIS/Include/cmsis_gcc.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @version  V5.0.4
+   5:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @date     09. April 2018
+   6:Drivers/CMSIS/Include/cmsis_gcc.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/cmsis_gcc.h **** /*
+   8:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Copyright (c) 2009-2018 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  10:Drivers/CMSIS/Include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  12:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  16:Drivers/CMSIS/Include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  18:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/cmsis_gcc.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+  24:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  25:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  28:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  34:Drivers/CMSIS/Include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __has_builtin
+  36:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+  37:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  38:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  39:Drivers/CMSIS/Include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ASM
+  41:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  43:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  46:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  49:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 9
+
+
+  51:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif                                           
+  52:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  55:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __USED
+  56:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  58:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  61:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+  63:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  64:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  67:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+  69:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  70:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:Drivers/CMSIS/Include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  78:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  86:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+  93:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  94:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+  95:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 102:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 10
+
+
+ 108:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 110:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 113:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 116:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 117:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 118:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 119:Drivers/CMSIS/Include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 120:Drivers/CMSIS/Include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 121:Drivers/CMSIS/Include/cmsis_gcc.h ****   @{
+ 122:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 123:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 124:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 125:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ 126:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 127:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 128:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 130:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 132:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 133:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 134:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 135:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 136:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 137:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 138:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 139:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+ 189              		.loc 2 140 27 view .LVU26
+ 190              	.LBB5:
+ 141:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 142:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+ 191              		.loc 2 142 3 view .LVU27
+ 192              		.syntax unified
+ 193              	@ 142 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 194 0000 72B6     		cpsid i
+ 195              	@ 0 "" 2
+ 196              		.thumb
+ 197              		.syntax unified
+ 198              	.L13:
+ 199              	.LBE5:
+ 200              	.LBE4:
+ 211:Core/Src/main.c ****   while (1)
+ 201              		.loc 1 211 3 view .LVU28
+ 212:Core/Src/main.c ****   {
+ 213:Core/Src/main.c ****   }
+ 202              		.loc 1 213 3 view .LVU29
+ 211:Core/Src/main.c ****   while (1)
+ 203              		.loc 1 211 9 view .LVU30
+ 204 0002 FEE7     		b	.L13
+ 205              		.cfi_endproc
+ 206              	.LFE72:
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 11
+
+
+ 208              		.section	.text.SystemClock_Config,"ax",%progbits
+ 209              		.align	1
+ 210              		.global	SystemClock_Config
+ 211              		.syntax unified
+ 212              		.thumb
+ 213              		.thumb_func
+ 215              	SystemClock_Config:
+ 216              	.LFB71:
+ 164:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 217              		.loc 1 164 1 view -0
+ 218              		.cfi_startproc
+ 219              		@ args = 0, pretend = 0, frame = 64
+ 220              		@ frame_needed = 0, uses_anonymous_args = 0
+ 221 0000 10B5     		push	{r4, lr}
+ 222              	.LCFI5:
+ 223              		.cfi_def_cfa_offset 8
+ 224              		.cfi_offset 4, -8
+ 225              		.cfi_offset 14, -4
+ 226 0002 90B0     		sub	sp, sp, #64
+ 227              	.LCFI6:
+ 228              		.cfi_def_cfa_offset 72
+ 165:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 229              		.loc 1 165 3 view .LVU32
+ 165:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 230              		.loc 1 165 22 is_stmt 0 view .LVU33
+ 231 0004 06AC     		add	r4, sp, #24
+ 232 0006 2822     		movs	r2, #40
+ 233 0008 0021     		movs	r1, #0
+ 234 000a 2046     		mov	r0, r4
+ 235 000c FFF7FEFF 		bl	memset
+ 236              	.LVL13:
+ 166:Core/Src/main.c **** 
+ 237              		.loc 1 166 3 is_stmt 1 view .LVU34
+ 166:Core/Src/main.c **** 
+ 238              		.loc 1 166 22 is_stmt 0 view .LVU35
+ 239 0010 0023     		movs	r3, #0
+ 240 0012 0193     		str	r3, [sp, #4]
+ 241 0014 0293     		str	r3, [sp, #8]
+ 242 0016 0393     		str	r3, [sp, #12]
+ 243 0018 0493     		str	r3, [sp, #16]
+ 244 001a 0593     		str	r3, [sp, #20]
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 245              		.loc 1 171 3 is_stmt 1 view .LVU36
+ 171:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 246              		.loc 1 171 36 is_stmt 0 view .LVU37
+ 247 001c 0123     		movs	r3, #1
+ 248 001e 0693     		str	r3, [sp, #24]
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
+ 249              		.loc 1 172 3 is_stmt 1 view .LVU38
+ 172:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
+ 250              		.loc 1 172 30 is_stmt 0 view .LVU39
+ 251 0020 4FF48033 		mov	r3, #65536
+ 252 0024 0793     		str	r3, [sp, #28]
+ 173:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 253              		.loc 1 173 3 is_stmt 1 view .LVU40
+ 174:Core/Src/main.c ****   {
+ 254              		.loc 1 174 3 view .LVU41
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 12
+
+
+ 174:Core/Src/main.c ****   {
+ 255              		.loc 1 174 7 is_stmt 0 view .LVU42
+ 256 0026 2046     		mov	r0, r4
+ 257 0028 FFF7FEFF 		bl	HAL_RCC_OscConfig
+ 258              	.LVL14:
+ 174:Core/Src/main.c ****   {
+ 259              		.loc 1 174 6 discriminator 1 view .LVU43
+ 260 002c 78B9     		cbnz	r0, .L18
+ 181:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 261              		.loc 1 181 3 is_stmt 1 view .LVU44
+ 181:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 262              		.loc 1 181 31 is_stmt 0 view .LVU45
+ 263 002e 0F23     		movs	r3, #15
+ 264 0030 0193     		str	r3, [sp, #4]
+ 183:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 265              		.loc 1 183 3 is_stmt 1 view .LVU46
+ 183:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 266              		.loc 1 183 34 is_stmt 0 view .LVU47
+ 267 0032 0123     		movs	r3, #1
+ 268 0034 0293     		str	r3, [sp, #8]
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 269              		.loc 1 184 3 is_stmt 1 view .LVU48
+ 184:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 270              		.loc 1 184 35 is_stmt 0 view .LVU49
+ 271 0036 0021     		movs	r1, #0
+ 272 0038 0391     		str	r1, [sp, #12]
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 273              		.loc 1 185 3 is_stmt 1 view .LVU50
+ 185:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 274              		.loc 1 185 36 is_stmt 0 view .LVU51
+ 275 003a 0491     		str	r1, [sp, #16]
+ 186:Core/Src/main.c **** 
+ 276              		.loc 1 186 3 is_stmt 1 view .LVU52
+ 186:Core/Src/main.c **** 
+ 277              		.loc 1 186 36 is_stmt 0 view .LVU53
+ 278 003c 0591     		str	r1, [sp, #20]
+ 188:Core/Src/main.c ****   {
+ 279              		.loc 1 188 3 is_stmt 1 view .LVU54
+ 188:Core/Src/main.c ****   {
+ 280              		.loc 1 188 7 is_stmt 0 view .LVU55
+ 281 003e 01A8     		add	r0, sp, #4
+ 282 0040 FFF7FEFF 		bl	HAL_RCC_ClockConfig
+ 283              	.LVL15:
+ 188:Core/Src/main.c ****   {
+ 284              		.loc 1 188 6 discriminator 1 view .LVU56
+ 285 0044 28B9     		cbnz	r0, .L19
+ 195:Core/Src/main.c **** }
+ 286              		.loc 1 195 3 is_stmt 1 view .LVU57
+ 287 0046 FFF7FEFF 		bl	HAL_RCC_EnableCSS
+ 288              	.LVL16:
+ 196:Core/Src/main.c **** 
+ 289              		.loc 1 196 1 is_stmt 0 view .LVU58
+ 290 004a 10B0     		add	sp, sp, #64
+ 291              	.LCFI7:
+ 292              		.cfi_remember_state
+ 293              		.cfi_def_cfa_offset 8
+ 294              		@ sp needed
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 13
+
+
+ 295 004c 10BD     		pop	{r4, pc}
+ 296              	.L18:
+ 297              	.LCFI8:
+ 298              		.cfi_restore_state
+ 176:Core/Src/main.c ****   }
+ 299              		.loc 1 176 5 is_stmt 1 view .LVU59
+ 300 004e FFF7FEFF 		bl	Error_Handler
+ 301              	.LVL17:
+ 302              	.L19:
+ 190:Core/Src/main.c ****   }
+ 303              		.loc 1 190 5 view .LVU60
+ 304 0052 FFF7FEFF 		bl	Error_Handler
+ 305              	.LVL18:
+ 306              		.cfi_endproc
+ 307              	.LFE71:
+ 309              		.section	.rodata.main.str1.4,"aMS",%progbits,1
+ 310              		.align	2
+ 311              	.LC4:
+ 312 0000 48656C6C 		.ascii	"Hello! LSM6DS0 driver test\015\000"
+ 312      6F21204C 
+ 312      534D3644 
+ 312      53302064 
+ 312      72697665 
+ 313              		.align	2
+ 314              	.LC5:
+ 315 001c 41434345 		.ascii	"ACCEL (mg)  \000"
+ 315      4C20286D 
+ 315      67292020 
+ 315      00
+ 316 0029 000000   		.align	2
+ 317              	.LC6:
+ 318 002c 5800     		.ascii	"X\000"
+ 319 002e 0000     		.align	2
+ 320              	.LC7:
+ 321 0030 5900     		.ascii	"Y\000"
+ 322 0032 0000     		.align	2
+ 323              	.LC8:
+ 324 0034 5A00     		.ascii	"Z\000"
+ 325 0036 0000     		.align	2
+ 326              	.LC9:
+ 327 0038 7C202047 		.ascii	"|  GYRO (mdps)  \000"
+ 327      59524F20 
+ 327      286D6470 
+ 327      73292020 
+ 327      00
+ 328 0049 000000   		.align	2
+ 329              	.LC10:
+ 330 004c 0D00     		.ascii	"\015\000"
+ 331 004e 0000     		.align	2
+ 332              	.LC11:
+ 333 0050 494D5520 		.ascii	"IMU not ready, last id=0x%02X\015\012\000"
+ 333      6E6F7420 
+ 333      72656164 
+ 333      792C206C 
+ 333      61737420 
+ 334              		.section	.text.main,"ax",%progbits
+ 335              		.align	1
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 14
+
+
+ 336              		.global	main
+ 337              		.syntax unified
+ 338              		.thumb
+ 339              		.thumb_func
+ 341              	main:
+ 342              	.LFB70:
+  85:Core/Src/main.c **** 
+ 343              		.loc 1 85 1 view -0
+ 344              		.cfi_startproc
+ 345              		@ Volatile: function does not return.
+ 346              		@ args = 0, pretend = 0, frame = 24
+ 347              		@ frame_needed = 0, uses_anonymous_args = 0
+ 348 0000 00B5     		push	{lr}
+ 349              	.LCFI9:
+ 350              		.cfi_def_cfa_offset 4
+ 351              		.cfi_offset 14, -4
+ 352 0002 87B0     		sub	sp, sp, #28
+ 353              	.LCFI10:
+ 354              		.cfi_def_cfa_offset 32
+  94:Core/Src/main.c **** 
+ 355              		.loc 1 94 3 view .LVU62
+ 356 0004 FFF7FEFF 		bl	HAL_Init
+ 357              	.LVL19:
+ 101:Core/Src/main.c **** 
+ 358              		.loc 1 101 3 view .LVU63
+ 359 0008 FFF7FEFF 		bl	SystemClock_Config
+ 360              	.LVL20:
+ 108:Core/Src/main.c ****   MX_I2C1_Init();
+ 361              		.loc 1 108 3 view .LVU64
+ 362 000c FFF7FEFF 		bl	MX_GPIO_Init
+ 363              	.LVL21:
+ 109:Core/Src/main.c ****   MX_USART1_UART_Init();
+ 364              		.loc 1 109 3 view .LVU65
+ 365 0010 FFF7FEFF 		bl	MX_I2C1_Init
+ 366              	.LVL22:
+ 110:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+ 367              		.loc 1 110 3 view .LVU66
+ 368 0014 FFF7FEFF 		bl	MX_USART1_UART_Init
+ 369              	.LVL23:
+ 113:Core/Src/main.c ****     
+ 370              		.loc 1 113 5 view .LVU67
+ 371 0018 2C48     		ldr	r0, .L28
+ 372 001a FFF7FEFF 		bl	puts
+ 373              	.LVL24:
+ 115:Core/Src/main.c ****     imu_ready = lsm6ds0_init();
+ 374              		.loc 1 115 5 view .LVU68
+ 375 001e 3220     		movs	r0, #50
+ 376 0020 FFF7FEFF 		bl	HAL_Delay
+ 377              	.LVL25:
+ 116:Core/Src/main.c ****     last_print = HAL_GetTick();
+ 378              		.loc 1 116 5 view .LVU69
+ 116:Core/Src/main.c ****     last_print = HAL_GetTick();
+ 379              		.loc 1 116 17 is_stmt 0 view .LVU70
+ 380 0024 FFF7FEFF 		bl	lsm6ds0_init
+ 381              	.LVL26:
+ 116:Core/Src/main.c ****     last_print = HAL_GetTick();
+ 382              		.loc 1 116 15 discriminator 1 view .LVU71
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 15
+
+
+ 383 0028 294B     		ldr	r3, .L28+4
+ 384 002a 1860     		str	r0, [r3]
+ 117:Core/Src/main.c **** 
+ 385              		.loc 1 117 5 is_stmt 1 view .LVU72
+ 117:Core/Src/main.c **** 
+ 386              		.loc 1 117 18 is_stmt 0 view .LVU73
+ 387 002c FFF7FEFF 		bl	HAL_GetTick
+ 388              	.LVL27:
+ 117:Core/Src/main.c **** 
+ 389              		.loc 1 117 16 discriminator 1 view .LVU74
+ 390 0030 284B     		ldr	r3, .L28+8
+ 391 0032 1860     		str	r0, [r3]
+ 392 0034 0DE0     		b	.L21
+ 393              	.L27:
+ 394              	.LBB6:
+ 131:Core/Src/main.c **** 
+ 395              		.loc 1 131 9 is_stmt 1 view .LVU75
+ 131:Core/Src/main.c **** 
+ 396              		.loc 1 131 21 is_stmt 0 view .LVU76
+ 397 0036 FFF7FEFF 		bl	lsm6ds0_init
+ 398              	.LVL28:
+ 131:Core/Src/main.c **** 
+ 399              		.loc 1 131 19 discriminator 1 view .LVU77
+ 400 003a 254B     		ldr	r3, .L28+4
+ 401 003c 1860     		str	r0, [r3]
+ 402 003e 17E0     		b	.L22
+ 403              	.L23:
+ 148:Core/Src/main.c ****         printf("IMU not ready, last id=0x%02X\r\n", (unsigned)lsm6ds0_id());
+ 404              		.loc 1 148 9 is_stmt 1 view .LVU78
+ 148:Core/Src/main.c ****         printf("IMU not ready, last id=0x%02X\r\n", (unsigned)lsm6ds0_id());
+ 405              		.loc 1 148 19 is_stmt 0 view .LVU79
+ 406 0040 234B     		ldr	r3, .L28+4
+ 407 0042 0022     		movs	r2, #0
+ 408 0044 1A60     		str	r2, [r3]
+ 149:Core/Src/main.c ****       }
+ 409              		.loc 1 149 9 is_stmt 1 view .LVU80
+ 149:Core/Src/main.c ****       }
+ 410              		.loc 1 149 63 is_stmt 0 view .LVU81
+ 411 0046 FFF7FEFF 		bl	lsm6ds0_id
+ 412              	.LVL29:
+ 413 004a 0146     		mov	r1, r0
+ 149:Core/Src/main.c ****       }
+ 414              		.loc 1 149 9 discriminator 1 view .LVU82
+ 415 004c 2248     		ldr	r0, .L28+12
+ 416 004e FFF7FEFF 		bl	printf
+ 417              	.LVL30:
+ 418              	.L21:
+ 419              	.LBE6:
+ 123:Core/Src/main.c ****   {  
+ 420              		.loc 1 123 3 is_stmt 1 view .LVU83
+ 125:Core/Src/main.c ****     {
+ 421              		.loc 1 125 5 view .LVU84
+ 125:Core/Src/main.c ****     {
+ 422              		.loc 1 125 9 is_stmt 0 view .LVU85
+ 423 0052 FFF7FEFF 		bl	HAL_GetTick
+ 424              	.LVL31:
+ 125:Core/Src/main.c ****     {
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 16
+
+
+ 425              		.loc 1 125 23 discriminator 1 view .LVU86
+ 426 0056 1F4B     		ldr	r3, .L28+8
+ 427 0058 1B68     		ldr	r3, [r3]
+ 428 005a C01A     		subs	r0, r0, r3
+ 125:Core/Src/main.c ****     {
+ 429              		.loc 1 125 8 discriminator 1 view .LVU87
+ 430 005c 6328     		cmp	r0, #99
+ 431 005e F8D9     		bls	.L21
+ 432              	.LBB7:
+ 127:Core/Src/main.c ****       last_print = HAL_GetTick();
+ 433              		.loc 1 127 7 is_stmt 1 view .LVU88
+ 128:Core/Src/main.c **** 
+ 434              		.loc 1 128 7 view .LVU89
+ 128:Core/Src/main.c **** 
+ 435              		.loc 1 128 20 is_stmt 0 view .LVU90
+ 436 0060 FFF7FEFF 		bl	HAL_GetTick
+ 437              	.LVL32:
+ 128:Core/Src/main.c **** 
+ 438              		.loc 1 128 18 discriminator 1 view .LVU91
+ 439 0064 1B4B     		ldr	r3, .L28+8
+ 440 0066 1860     		str	r0, [r3]
+ 130:Core/Src/main.c ****         imu_ready = lsm6ds0_init();   /* keep retrying until the chip answers */
+ 441              		.loc 1 130 7 is_stmt 1 view .LVU92
+ 130:Core/Src/main.c ****         imu_ready = lsm6ds0_init();   /* keep retrying until the chip answers */
+ 442              		.loc 1 130 11 is_stmt 0 view .LVU93
+ 443 0068 194B     		ldr	r3, .L28+4
+ 444 006a 1B68     		ldr	r3, [r3]
+ 130:Core/Src/main.c ****         imu_ready = lsm6ds0_init();   /* keep retrying until the chip answers */
+ 445              		.loc 1 130 10 view .LVU94
+ 446 006c 002B     		cmp	r3, #0
+ 447 006e E2D0     		beq	.L27
+ 448              	.L22:
+ 133:Core/Src/main.c ****       {
+ 449              		.loc 1 133 7 is_stmt 1 view .LVU95
+ 133:Core/Src/main.c ****       {
+ 450              		.loc 1 133 11 is_stmt 0 view .LVU96
+ 451 0070 174B     		ldr	r3, .L28+4
+ 452 0072 1B68     		ldr	r3, [r3]
+ 133:Core/Src/main.c ****       {
+ 453              		.loc 1 133 10 view .LVU97
+ 454 0074 002B     		cmp	r3, #0
+ 455 0076 E3D0     		beq	.L23
+ 133:Core/Src/main.c ****       {
+ 456              		.loc 1 133 24 discriminator 1 view .LVU98
+ 457 0078 6846     		mov	r0, sp
+ 458 007a FFF7FEFF 		bl	lsm6ds0_read
+ 459              	.LVL33:
+ 133:Core/Src/main.c ****       {
+ 460              		.loc 1 133 21 discriminator 1 view .LVU99
+ 461 007e 0028     		cmp	r0, #0
+ 462 0080 DED0     		beq	.L23
+ 135:Core/Src/main.c ****         print_axis("X", d.acc_mg[0]);
+ 463              		.loc 1 135 10 is_stmt 1 view .LVU100
+ 464 0082 1648     		ldr	r0, .L28+16
+ 465 0084 FFF7FEFF 		bl	printf
+ 466              	.LVL34:
+ 136:Core/Src/main.c ****         print_axis("Y", d.acc_mg[1]);
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 17
+
+
+ 467              		.loc 1 136 9 view .LVU101
+ 468 0088 154E     		ldr	r6, .L28+20
+ 469 008a 0099     		ldr	r1, [sp]
+ 470 008c 3046     		mov	r0, r6
+ 471 008e FFF7FEFF 		bl	print_axis
+ 472              	.LVL35:
+ 137:Core/Src/main.c ****         print_axis("Z", d.acc_mg[2]);
+ 473              		.loc 1 137 9 view .LVU102
+ 474 0092 144D     		ldr	r5, .L28+24
+ 475 0094 0199     		ldr	r1, [sp, #4]
+ 476 0096 2846     		mov	r0, r5
+ 477 0098 FFF7FEFF 		bl	print_axis
+ 478              	.LVL36:
+ 138:Core/Src/main.c **** 
+ 479              		.loc 1 138 9 view .LVU103
+ 480 009c 124C     		ldr	r4, .L28+28
+ 481 009e 0299     		ldr	r1, [sp, #8]
+ 482 00a0 2046     		mov	r0, r4
+ 483 00a2 FFF7FEFF 		bl	print_axis
+ 484              	.LVL37:
+ 140:Core/Src/main.c ****         print_axis("X", d.gyro_mdps[0]);
+ 485              		.loc 1 140 9 view .LVU104
+ 486 00a6 1148     		ldr	r0, .L28+32
+ 487 00a8 FFF7FEFF 		bl	printf
+ 488              	.LVL38:
+ 141:Core/Src/main.c ****         print_axis("Y", d.gyro_mdps[1]);
+ 489              		.loc 1 141 9 view .LVU105
+ 490 00ac 0399     		ldr	r1, [sp, #12]
+ 491 00ae 3046     		mov	r0, r6
+ 492 00b0 FFF7FEFF 		bl	print_axis
+ 493              	.LVL39:
+ 142:Core/Src/main.c ****         print_axis("Z", d.gyro_mdps[2]);
+ 494              		.loc 1 142 9 view .LVU106
+ 495 00b4 0499     		ldr	r1, [sp, #16]
+ 496 00b6 2846     		mov	r0, r5
+ 497 00b8 FFF7FEFF 		bl	print_axis
+ 498              	.LVL40:
+ 143:Core/Src/main.c ****         printf("\r\n");
+ 499              		.loc 1 143 9 view .LVU107
+ 500 00bc 0599     		ldr	r1, [sp, #20]
+ 501 00be 2046     		mov	r0, r4
+ 502 00c0 FFF7FEFF 		bl	print_axis
+ 503              	.LVL41:
+ 144:Core/Src/main.c ****       }
+ 504              		.loc 1 144 9 view .LVU108
+ 505 00c4 0A48     		ldr	r0, .L28+36
+ 506 00c6 FFF7FEFF 		bl	puts
+ 507              	.LVL42:
+ 508 00ca C2E7     		b	.L21
+ 509              	.L29:
+ 510              		.align	2
+ 511              	.L28:
+ 512 00cc 00000000 		.word	.LC4
+ 513 00d0 00000000 		.word	imu_ready
+ 514 00d4 00000000 		.word	last_print
+ 515 00d8 50000000 		.word	.LC11
+ 516 00dc 1C000000 		.word	.LC5
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 18
+
+
+ 517 00e0 2C000000 		.word	.LC6
+ 518 00e4 30000000 		.word	.LC7
+ 519 00e8 34000000 		.word	.LC8
+ 520 00ec 38000000 		.word	.LC9
+ 521 00f0 4C000000 		.word	.LC10
+ 522              	.LBE7:
+ 523              		.cfi_endproc
+ 524              	.LFE70:
+ 526              		.section	.bss.last_print,"aw",%nobits
+ 527              		.align	2
+ 530              	last_print:
+ 531 0000 00000000 		.space	4
+ 532              		.section	.bss.imu_ready,"aw",%nobits
+ 533              		.align	2
+ 536              	imu_ready:
+ 537 0000 00000000 		.space	4
+ 538              		.text
+ 539              	.Letext0:
+ 540              		.file 3 "C:/Users/rawal/Downloads/arm-gnu-toolchain-14.2.rel1-mingw-w64-i686-arm-none-eabi/arm-non
+ 541              		.file 4 "C:/Users/rawal/Downloads/arm-gnu-toolchain-14.2.rel1-mingw-w64-i686-arm-none-eabi/arm-non
+ 542              		.file 5 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 543              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 544              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h"
+ 545              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h"
+ 546              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 547              		.file 10 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h"
+ 548              		.file 11 "Core/Inc/lsm6ds0.h"
+ 549              		.file 12 "C:/Users/rawal/Downloads/arm-gnu-toolchain-14.2.rel1-mingw-w64-i686-arm-none-eabi/arm-no
+ 550              		.file 13 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 551              		.file 14 "Core/Inc/usart.h"
+ 552              		.file 15 "Core/Inc/i2c.h"
+ 553              		.file 16 "Core/Inc/gpio.h"
+ 554              		.file 17 "<built-in>"
+ARM GAS  C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s 			page 19
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:19     .rodata.print_axis.str1.4:00000000 $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:32     .text.print_axis:00000000 $t
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:37     .text.print_axis:00000000 print_axis
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:117    .text.print_axis:00000050 $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:127    .text._write:00000000 $t
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:133    .text._write:00000000 _write
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:166    .text._write:00000014 $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:171    .text.Error_Handler:00000000 $t
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:177    .text.Error_Handler:00000000 Error_Handler
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:209    .text.SystemClock_Config:00000000 $t
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:215    .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:310    .rodata.main.str1.4:00000000 $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:335    .text.main:00000000 $t
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:341    .text.main:00000000 main
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:512    .text.main:000000cc $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:536    .bss.imu_ready:00000000 imu_ready
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:530    .bss.last_print:00000000 last_print
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:527    .bss.last_print:00000000 $d
+C:\Users\rawal\AppData\Local\Temp\ccJz4FIl.s:533    .bss.imu_ready:00000000 $d
+
+UNDEFINED SYMBOLS
+snprintf
+printf
+HAL_UART_Transmit
+huart1
+memset
+HAL_RCC_OscConfig
+HAL_RCC_ClockConfig
+HAL_RCC_EnableCSS
+HAL_Init
+MX_GPIO_Init
+MX_I2C1_Init
+MX_USART1_UART_Init
+puts
+HAL_Delay
+lsm6ds0_init
+HAL_GetTick
+lsm6ds0_id
+lsm6ds0_read
